@@ -10,6 +10,9 @@ def calculate_resilience_score(node_name):
     if not impact:
         return None
 
+    print(f"\nNode: {node_name}")
+    print(impact)
+
     blast_radius = impact["blast_radius"]
 
     score = max(
