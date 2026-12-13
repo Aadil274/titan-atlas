@@ -13,6 +13,10 @@ def compare_risk(node1, node2):
         node2
     )
 
+    if not report1 or not report2:
+        missing = node1 if not report1 else node2
+        return {"error": f"Node not found: {missing}"}
+
     score1 = report1["resilience_score"]
     score2 = report2["resilience_score"]
 

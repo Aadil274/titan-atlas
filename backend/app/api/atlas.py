@@ -1,89 +1,61 @@
 from fastapi import APIRouter, HTTPException
 
-from app.engines.network_summary_engine import (
-    generate_network_summary
-)
+from app.models.graph import GraphTopologyResponse, NodeSummary
+from app.services import atlas_service, dashboard_service, graph_service
 
-from app.engines.dashboard_engine import (
-    generate_dashboard
-)
-
-from app.graph.graph_queries import (
-    find_node,
-    get_node_dependencies
-)
-
-from app.engines.atlas_engine import analyze_impact
-from app.engines.critical_node_engine import get_critical_nodes
-from app.engines.dependency_engine import get_dependency_chain
-
-
-router = APIRouter(
-    prefix="/atlas",
-    tags=["Atlas"]
-)
+router = APIRouter(prefix="/atlas", tags=["Atlas"])
 
 
 def validate_result(result):
-
     if not result:
-        raise HTTPException(
-            status_code=404,
-            detail="Node not found"
-        )
+        raise HTTPException(status_code=404, detail="Node not found")
 
     if isinstance(result, dict) and "error" in result:
-        raise HTTPException(
-            status_code=404,
-            detail=result["error"]
-        )
+        raise HTTPException(status_code=404, detail=result["error"])
 
     return result
 
 
+@router.get("/nodes", response_model=list[NodeSummary])
+def list_nodes():
+    return graph_service.list_nodes()
+
+
+@router.get("/graph", response_model=GraphTopologyResponse)
+def graph_topology():
+    return graph_service.get_graph_topology()
+
+
 @router.get("/node/{search_term}")
 def get_node(search_term: str):
-
-    node = validate_result(
-        find_node(search_term)
-    )
-
-    return {
-        "node": node["name"],
-        "type": node["type"],
-        "dependencies": get_node_dependencies(
-            node["name"]
-        )
-    }
+    return validate_result(graph_service.get_node_details(search_term))
 
 
 @router.get("/impact/{search_term}")
 def get_impact(search_term: str):
-
-    return validate_result(
-        analyze_impact(search_term)
-    )
+    return validate_result(atlas_service.get_node_impact(search_term))
 
 
 @router.get("/dependencies/{search_term}")
 def dependencies(search_term: str):
+    return validate_result(atlas_service.get_node_dependencies(search_term))
 
-    return validate_result(
-        get_dependency_chain(search_term)
-    )
+
+@router.get("/hidden/{search_term}")
+def hidden_dependencies(search_term: str):
+    return validate_result(atlas_service.get_hidden_dependencies(search_term))
 
 
 @router.get("/critical")
 def critical_nodes():
+    return atlas_service.get_critical_nodes_service()
 
-    return get_critical_nodes()
 
 @router.get("/dashboard")
 def dashboard():
+    return dashboard_service.get_dashboard()
 
-    return generate_dashboard()
 
 @router.get("/network-summary")
 def network_summary():
-
-    return generate_network_summary()
+    return atlas_service.get_network_summary()

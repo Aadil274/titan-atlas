@@ -7,7 +7,7 @@ def calculate_resilience_score(node_name):
 
     impact = analyze_impact(node_name)
 
-    if not impact:
+    if not impact or "error" in impact:
         return None
 
     blast_radius = impact["blast_radius"]

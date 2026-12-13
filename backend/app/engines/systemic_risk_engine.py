@@ -33,9 +33,9 @@ def calculate_systemic_risk(node_name):
     )
 
     score = (
-        blast_radius * 8
-        + dependency_depth * 8
-        + hidden_count * 8
+        blast_radius * 10
+        + dependency_depth * 4
+        + hidden_count * 4
     )
 
     score = min(score, 100)
