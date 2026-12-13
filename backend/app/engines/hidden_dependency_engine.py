@@ -20,10 +20,12 @@ def find_hidden_dependencies(node_name):
         0
     )
 
+    canonical_node = chain["node"]
+
     if len(dependencies) <= 2:
 
         return {
-            "node": node_name,
+            "node": canonical_node,
             "dependency_depth": depth,
             "direct_dependency":
                 dependencies[1]
@@ -35,7 +37,7 @@ def find_hidden_dependencies(node_name):
     hidden = dependencies[2:]
 
     return {
-        "node": node_name,
+        "node": canonical_node,
         "dependency_depth": depth,
         "direct_dependency":
             dependencies[1],

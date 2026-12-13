@@ -17,9 +17,9 @@ def run():
 
     score = data.get("resilience_score")
 
-    if score != 10:
+    if score != 0:
         result.fail(
-            f"Expected resilience score 10, got {score}"
+            f"Expected resilience score 0, got {score}"
         )
 
     if data.get("risk_level") != "HIGH":

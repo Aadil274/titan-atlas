@@ -1,6 +1,40 @@
 from app.database.neo4j import neo4j_conn
 from app.graph.graph_validator import validate_graph
 
+NODE_COORDINATES = [
+    {"name": "USA", "lat": 38.9072, "lng": -77.0369, "location": "Washington, D.C., USA"},
+    {"name": "China", "lat": 39.9042, "lng": 116.4074, "location": "Beijing, China"},
+    {"name": "Japan", "lat": 35.6762, "lng": 139.6503, "location": "Tokyo, Japan"},
+    {"name": "South Korea", "lat": 37.5665, "lng": 126.9780, "location": "Seoul, South Korea"},
+    {"name": "India", "lat": 28.6139, "lng": 77.2090, "location": "New Delhi, India"},
+    {"name": "Taiwan", "lat": 25.0330, "lng": 121.5654, "location": "Taipei, Taiwan"},
+    {"name": "Netherlands", "lat": 52.3676, "lng": 4.9041, "location": "Amsterdam, Netherlands"},
+    {"name": "ASML", "lat": 51.4208, "lng": 5.4050, "location": "Veldhoven, Netherlands"},
+    {"name": "TSMC", "lat": 24.7736, "lng": 121.0110, "location": "Hsinchu, Taiwan"},
+    {"name": "NVIDIA", "lat": 37.3708, "lng": -121.9675, "location": "Santa Clara, CA, USA"},
+    {"name": "AMD", "lat": 37.3821, "lng": -121.9690, "location": "Santa Clara, CA, USA"},
+    {"name": "Intel", "lat": 37.3875, "lng": -121.9635, "location": "Santa Clara, CA, USA"},
+    {"name": "Samsung", "lat": 37.2554, "lng": 127.0545, "location": "Suwon, South Korea"},
+    {"name": "Broadcom", "lat": 37.4023, "lng": -122.1476, "location": "Palo Alto, CA, USA"},
+    {"name": "Qualcomm", "lat": 32.8998, "lng": -117.1965, "location": "San Diego, CA, USA"},
+    {"name": "Microsoft", "lat": 47.6423, "lng": -122.1391, "location": "Redmond, WA, USA"},
+    {"name": "Google", "lat": 37.4220, "lng": -122.0841, "location": "Mountain View, CA, USA"},
+    {"name": "Amazon", "lat": 47.6225, "lng": -122.3365, "location": "Seattle, WA, USA"},
+    {"name": "Meta", "lat": 37.4848, "lng": -122.1484, "location": "Menlo Park, CA, USA"},
+    {"name": "Apple", "lat": 37.3346, "lng": -122.0090, "location": "Cupertino, CA, USA"},
+    {"name": "Oracle", "lat": 30.2435, "lng": -97.7219, "location": "Austin, TX, USA"},
+    {"name": "AWS", "lat": 39.0438, "lng": -77.4874, "location": "Ashburn, VA (us-east-1)"},
+    {"name": "Azure", "lat": 36.6676, "lng": -78.3875, "location": "Boydton, VA (eastus)"},
+    {"name": "Google Cloud", "lat": 41.2619, "lng": -95.8608, "location": "Council Bluffs, IA (us-central1)"},
+    {"name": "Oracle Cloud", "lat": 33.4484, "lng": -112.0740, "location": "Phoenix, AZ (us-phoenix-1)"},
+    {"name": "OpenAI", "lat": 37.7623, "lng": -122.4148, "location": "San Francisco, CA, USA"},
+    {"name": "Anthropic", "lat": 37.7879, "lng": -122.3976, "location": "San Francisco, CA, USA"},
+    {"name": "Cohere", "lat": 43.6532, "lng": -79.3832, "location": "Toronto, Canada"},
+    {"name": "Meta AI", "lat": 40.7306, "lng": -73.9866, "location": "New York, NY, USA"},
+    {"name": "Mistral", "lat": 48.8566, "lng": 2.3522, "location": "Paris, France"},
+    {"name": "xAI", "lat": 35.1495, "lng": -90.0490, "location": "Memphis, TN, USA"},
+]
+
 def seed_graph():
 
     with neo4j_conn.driver.session() as session:
@@ -318,6 +352,17 @@ def seed_graph():
         MATCH (aws:CloudProvider {name:'AWS'})
         MERGE (n)-[:AFFECTS]->(aws)
         """)
+
+        session.run(
+            """
+            UNWIND $coords AS item
+            MATCH (n {name: item.name})
+            SET n.lat = item.lat,
+                n.lng = item.lng,
+                n.location = item.location
+            """,
+            coords=NODE_COORDINATES,
+        )
     validate_graph()
 
     print("Graph seeded successfully.")

@@ -6,11 +6,13 @@ from app.engines.critical_node_engine import (
     get_critical_nodes
 )
 
-def generate_network_summary():
+def generate_network_summary(rankings_data=None, critical_nodes=None):
 
-    rankings_data = generate_network_ranking()
-    
-    critical_nodes = get_critical_nodes()
+    if rankings_data is None:
+        rankings_data = generate_network_ranking()
+
+    if critical_nodes is None:
+        critical_nodes = get_critical_nodes()
     
     rankings = rankings_data["rankings"]
 

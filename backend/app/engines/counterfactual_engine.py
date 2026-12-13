@@ -14,6 +14,10 @@ def compare_failure_risk(
         alternative_node
     )
 
+    if not original or not alternative:
+        missing = original_node if not original else alternative_node
+        return {"error": f"Node not found: {missing}"}
+
     return {
         "original": {
             "node": original_node,

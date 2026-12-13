@@ -34,6 +34,17 @@ def get_dependency_chain(search_term):
             ).single()
 
             if not result:
+                fallback_query = """
+                MATCH (n {name:$node_name})<-[:SUPPLIES|HOSTS]-(m)
+                RETURN m.name AS dependency
+                LIMIT 1
+                """
+                result = session.run(
+                    fallback_query,
+                    node_name=current
+                ).single()
+
+            if not result:
                 break
 
             dependency = result["dependency"]

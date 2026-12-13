@@ -16,16 +16,19 @@ from app.engines.portfolio_risk_engine import (
 
 def generate_dashboard():
 
-    network_summary = (
-        generate_network_summary()
-    )
-
     critical_nodes = (
         get_critical_nodes()
     )
 
     rankings = (
         generate_network_ranking()
+    )
+
+    network_summary = (
+        generate_network_summary(
+            rankings_data=rankings,
+            critical_nodes=critical_nodes
+        )
     )
 
     portfolio_hotspots = analyze_portfolio([

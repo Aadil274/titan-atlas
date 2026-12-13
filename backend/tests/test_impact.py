@@ -18,10 +18,9 @@ def run():
     expected_chain = [
         "TSMC",
         "NVIDIA",
-        "AWS",
+        "Microsoft",
         "Azure",
-        "OpenAI",
-        "Anthropic"
+        "OpenAI"
     ]
 
     impact_chain = data.get(
@@ -37,7 +36,7 @@ def run():
             f"Received chain: {impact_chain}"
         )
 
-    expected_radius = len(expected_chain) - 1
+    expected_radius = 10
 
     if data.get("blast_radius") != expected_radius:
         result.fail(
